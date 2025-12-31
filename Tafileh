@@ -1,0 +1,59 @@
+graph TD
+    %% --- Styling Definitions ---
+    classDef startEnd fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000,rx:10,ry:10;
+    classDef patientPoint fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000;
+    classDef optionalPoint fill:#f3e5f5,stroke:#7b1fa2,stroke-width:1px,stroke-dasharray: 5 5,color:#000;
+    classDef restricted fill:#ffcdd2,stroke:#b71c1c,stroke-width:2px,color:#000,stroke-dasharray: 5 5;
+
+    %% --- Nodes ---
+    Start([ENTRANCE]):::startEnd
+    End([EXIT]):::startEnd
+
+    subgraph Zone_Reception ["1. Arrival & Waiting"]
+        RecDesk(Reception Desk <br/> Check-in / Check-out):::patientPoint
+        Waiting(Waiting Area):::patientPoint
+        WC_Main(Patient WC 🚻):::optionalPoint
+    end
+
+    Corridor((Corridor <br/> Transit Zone)):::patientPoint
+
+    subgraph Zone_Clinical ["2. Consultation & Examination"]
+        direction TB
+        C1_Consult(Clinic 1 <br/> Consultation Room):::patientPoint
+        C1_WC(Internal WC 🚻):::optionalPoint
+        C2_Consult(Clinic 2 <br/> Consultation Room):::patientPoint
+    end
+
+    subgraph Zone_Restricted ["⛔ NO PATIENT ACCESS"]
+        Off1[C1 Office / Tele Room]:::restricted
+        Off2[C2 Office / Tele Room]:::restricted
+        Kitchen[Staff Kitchen]:::restricted
+    end
+
+    %% --- The Patient Journey Flow ---
+    Start ==> RecDesk
+    RecDesk -- "Check-in" --> Waiting
+    Waiting <-. "Optional" .-> WC_Main
+
+    Waiting -- "Called by Nurse/GP" ==> Corridor
+    
+    %% Branching paths to clinics
+    Corridor -- "Path A" --> C1_Consult
+    C1_Consult <-. "Optional" .-> C1_WC
+    
+    Corridor -- "Path B" --> C2_Consult
+
+    %% Return Path
+    C1_Consult -- "Consult Finished" ==> Corridor
+    C2_Consult -- "Consult Finished" ==> Corridor
+
+    Corridor ==> RecDesk
+    RecDesk -- "Payment / Rebook" ==> End
+
+    %% --- Showing Barriers (Visualizing Restrictions) ---
+    C1_Consult --"Staff Only Door"---x Off1
+    C2_Consult --"Staff Only Door"---x Off2
+    Corridor --"Staff Only Door"---x Kitchen
+
+    %% Link styling for emphasis
+    linkStyle 0,4,7,9,10,11,12 stroke-width:3px,fill:none,stroke:#1565c0;
